@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALTHÉLION — The Noble Table</title>
+  <meta name="description" content="ALTHÉLION — A Mega-Level premium fine dining and heritage cuisine experience. The Noble Table. Founded by CEO Vishal Kumar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Didact+Gothic&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #0a0a0a;
+      --obsidian-mid: #111111;
+      --obsidian-soft: #1a1a1a;
+      --obsidian-light: #242424;
+      --gold: #c9a84c;
+      --gold-light: #e2c47a;
+      --gold-pale: #f0dfa0;
+      --gold-dim: #7a6330;
+      --bone: #f5f0e8;
+      --bone-dim: #d8d0c0;
+      --bone-faint: #a89e8c;
+      --font-serif: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+      --font-sans: 'Didact Gothic', 'Helvetica Neue', sans-serif;
+      --transition: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-fast: 0.3s ease;
+      --nav-height: 80px;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--obsidian); color: var(--bone); font-family: var(--font-sans); overflow-x: hidden; cursor: none; }
+    ::selection { background: var(--gold); color: var(--obsidian); }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* CURSOR */
+    .cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 99999; transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s; mix-blend-mode: difference; }
+    .cursor-follower { position: fixed; top: 0; left: 0; width: 38px; height: 38px; border: 1px solid rgba(201,168,76,0.5); border-radius: 50%; pointer-events: none; z-index: 99998; transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s, border-color 0.3s; }
+    .cursor.active { width: 6px; height: 6px; }
+    .cursor-follower.active { width: 54px; height: 54px; border-color: var(--gold); }
+
+    /* PAGE SYSTEM */
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5vw, 80px); background: rgba(10,10,10,0.55); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border-bottom: 1px solid rgba(201,168,76,0.12); transition: background 0.3s; }
+    nav.scrolled { background: rgba(10,10,10,0.92); border-bottom-color: rgba(201,168,76,0.25); }
+    .nav-logo { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 600; letter-spacing: 0.28em; color: var(--gold-light); text-transform: uppercase; cursor: pointer; }
+    .nav-logo span { color: var(--bone); }
+    .nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+    .nav-links a { font-family: var(--font-sans); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--bone-dim); position: relative; padding-bottom: 3px; transition: color 0.3s; cursor: pointer; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.3s; }
+    .nav-links a:hover, .nav-links a.active-link { color: var(--gold-light); }
+    .nav-links a:hover::after, .nav-links a.active-link::after { width: 100%; }
+    .nav-reserve { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--obsidian); background: var(--gold); padding: 10px 22px; border: 1px solid var(--gold); transition: all 0.3s; cursor: pointer; }
+    .nav-reserve:hover { background: transparent; color: var(--gold); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 1px; background: var(--gold); transition: all 0.3s; }
+    .mobile-menu { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; background: rgba(10,10,10,0.97); backdrop-filter: blur(20px); padding: 32px; flex-direction: column; gap: 22px; border-bottom: 1px solid rgba(201,168,76,0.2); z-index: 999; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 300; letter-spacing: 0.12em; color: var(--bone); cursor: pointer; transition: color 0.2s; }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* UTILITIES */
+    .gold-line { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .gold-line span { height: 1px; background: var(--gold-dim); flex: 1; max-width: 70px; }
+    .gold-line i { color: var(--gold); font-size: 0.52rem; letter-spacing: 0.3em; font-style: normal; }
+    .section-label { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--gold); text-align: center; margin-bottom: 12px; }
+
+    /* REVEAL ANIMATIONS */
+    .reveal { opacity: 0; transform: translateY(38px); transition: opacity 0.9s cubic-bezier(0.25,0.46,0.45,0.94), transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-48px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(48px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .delay-1 { transition-delay: 0.15s; }
+    .delay-2 { transition-delay: 0.3s; }
+    .delay-3 { transition-delay: 0.45s; }
+    .delay-4 { transition-delay: 0.6s; }
+
+    /* ========================= HOME ========================= */
+    #home .hero { position: relative; height: 100vh; min-height: 600px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(10,10,10,0.68) 0%, rgba(10,10,10,0.4) 50%, rgba(10,10,10,0.88) 100%), url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=90&auto=format') center/cover no-repeat; animation: heroZoom 18s ease-in-out infinite alternate; }
+    @keyframes heroZoom { from { transform: scale(1.06); } to { transform: scale(1.0); } }
+    .hero-grain { position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1; }
+    .hero-content { position: relative; z-index: 2; text-align: center; padding: 0 24px; max-width: 900px; }
+    .hero-eyebrow { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.5em; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; opacity: 0; animation: fadeUp 1.2s 0.4s forwards; }
+    .hero-title { font-family: var(--font-serif); font-size: clamp(4.5rem, 14vw, 12rem); font-weight: 300; line-height: 0.88; letter-spacing: 0.04em; color: var(--bone); text-transform: uppercase; margin-bottom: 28px; opacity: 0; animation: fadeUp 1.2s 0.65s forwards; }
+    .hero-title em { font-style: italic; color: var(--gold-light); }
+    .hero-subtitle { font-family: var(--font-serif); font-size: clamp(0.9rem, 1.8vw, 1.2rem); font-weight: 300; font-style: italic; color: var(--bone-dim); letter-spacing: 0.08em; margin-bottom: 52px; opacity: 0; animation: fadeUp 1.2s 0.9s forwards; }
+    .hero-cta { display: inline-flex; gap: 18px; flex-wrap: wrap; justify-content: center; opacity: 0; animation: fadeUp 1.2s 1.15s forwards; }
+    .btn-primary { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--obsidian); background: var(--gold); padding: 15px 38px; border: 1px solid var(--gold); cursor: pointer; transition: all 0.3s; display: inline-block; }
+    .btn-primary:hover { background: transparent; color: var(--gold); }
+    .btn-ghost { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--bone); background: transparent; padding: 15px 38px; border: 1px solid rgba(245,240,232,0.3); cursor: pointer; transition: all 0.3s; display: inline-block; }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; animation: fadeUp 1s 1.7s forwards; }
+    .hero-scroll span { font-family: var(--font-sans); font-size: 0.52rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--bone-faint); }
+    .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2.4s ease-in-out infinite; }
+    @keyframes scrollPulse { 0%,100%{ transform:scaleY(1); opacity:1; } 50%{ transform:scaleY(0.5); opacity:0.4; } }
+    @keyframes fadeUp { from{ opacity:0; transform:translateY(28px); } to{ opacity:1; transform:translateY(0); } }
+
+    /* MARQUEE */
+    .marquee-section { background: var(--gold); padding: 14px 0; overflow: hidden; }
+    .marquee-wrap { display: flex; overflow: hidden; }
+    .marquee-track { display: flex; gap: 0; white-space: nowrap; animation: marqueeScroll 30s linear infinite; flex-shrink: 0; }
+    .marquee-item { font-family: var(--font-serif); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--obsidian); padding: 0 30px; flex-shrink: 0; }
+    @keyframes marqueeScroll { from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+    /* PHILOSOPHY */
+    .philosophy { padding: clamp(80px,12vw,160px) clamp(24px,8vw,120px); display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0 clamp(40px,6vw,100px); align-items: center; max-width: 1400px; margin: 0 auto; }
+    .philosophy-divider { background: rgba(201,168,76,0.18); align-self: stretch; }
+    .philosophy-left { text-align: right; }
+    .philosophy-quote { font-family: var(--font-serif); font-size: clamp(1.6rem,3.2vw,3rem); font-weight: 300; font-style: italic; line-height: 1.38; color: var(--bone); margin-bottom: 22px; }
+    .philosophy-quote strong { color: var(--gold-light); font-style: normal; font-weight: 500; }
+    .philosophy-attribution { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); }
+    .philosophy-body { font-family: var(--font-serif); font-size: clamp(0.95rem,1.4vw,1.1rem); font-weight: 300; line-height: 1.82; color: var(--bone-dim); margin-bottom: 20px; }
+
+    /* SIGNATURE TEASER */
+    .signature-teaser { background: var(--obsidian-mid); padding: clamp(80px,10vw,140px) clamp(24px,8vw,100px); }
+    .signature-inner { max-width: 1300px; margin: 0 auto; text-align: center; }
+    .section-heading { font-family: var(--font-serif); font-size: clamp(2rem,5vw,5rem); font-weight: 300; letter-spacing: 0.05em; color: var(--bone); line-height: 1.1; margin-bottom: 14px; }
+    .section-heading em { font-style: italic; color: var(--gold-light); }
+    .section-sub { font-family: var(--font-serif); font-size: clamp(0.88rem,1.4vw,1.05rem); font-weight: 300; font-style: italic; color: var(--bone-faint); margin-bottom: 60px; }
+    .dishes-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; background: rgba(201,168,76,0.07); border: 1px solid rgba(201,168,76,0.12); }
+    .dish-card { background: var(--obsidian-soft); padding: clamp(28px,4vw,50px) clamp(20px,3vw,36px); text-align: center; position: relative; overflow: hidden; transition: background 0.3s; }
+    .dish-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,transparent,var(--gold),transparent); transform: scaleX(0); transition: transform 0.6s; }
+    .dish-card:hover { background: var(--obsidian-light); }
+    .dish-card:hover::before { transform: scaleX(1); }
+    .dish-img-placeholder { width:100%; aspect-ratio:4/3; overflow:hidden; margin-bottom:20px; }
+    .dish-img-placeholder img { width:100%; height:100%; object-fit:cover; transition:transform 0.8s ease; }
+    .dish-card:hover .dish-img-placeholder img { transform:scale(1.07); }
+    .dish-num { font-family: var(--font-serif); font-size: 3rem; font-weight: 300; color: rgba(201,168,76,0.1); line-height: 1; margin-bottom: 14px; }
+    .dish-name { font-family: var(--font-serif); font-size: clamp(1.05rem,1.8vw,1.55rem); font-weight: 400; color: var(--bone); margin-bottom: 10px; letter-spacing: 0.04em; }
+    .dish-desc { font-family: var(--font-sans); font-size: 0.7rem; line-height: 1.72; color: var(--bone-faint); letter-spacing: 0.04em; margin-bottom: 18px; }
+    .dish-price { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 500; color: var(--gold); font-style: italic; }
+
+    /* AWARDS */
+    .awards-strip { padding: 70px clamp(24px,8vw,120px); display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; max-width: 1400px; margin: 0 auto; }
+    .award-item { text-align: center; flex: 1; min-width: 120px; }
+    .award-num { font-family: var(--font-serif); font-size: clamp(2.2rem,5vw,4.2rem); font-weight: 300; color: var(--gold); line-height: 1; }
+    .award-label { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bone-faint); margin-top: 8px; }
+    .awards-vline { width: 1px; height: 56px; background: rgba(201,168,76,0.18); }
+
+    /* ========================= MENU ========================= */
+    #menu .menu-hero { height: 55vh; min-height: 360px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 60px; position: relative; overflow: hidden; }
+    .menu-hero-bg { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.88) 100%), url('https://images.unsplash.com/photo-1544025162-d76694265947?w=1400&q=80&auto=format') center/cover no-repeat; }
+    .menu-hero-content { position: relative; z-index: 1; text-align: center; }
+    .page-title { font-family: var(--font-serif); font-size: clamp(3rem,8vw,7rem); font-weight: 300; letter-spacing: 0.1em; color: var(--bone); text-transform: uppercase; line-height: 1; margin-bottom: 10px; }
+    .page-subtitle { font-family: var(--font-serif); font-size: clamp(0.88rem,1.4vw,1.05rem); font-style: italic; color: var(--bone-faint); letter-spacing: 0.08em; }
+    .menu-body { padding: clamp(60px,8vw,120px) clamp(24px,6vw,80px); max-width: 1100px; margin: 0 auto; }
+    .menu-category { margin-bottom: 80px; }
+    .menu-category-title { font-family: var(--font-serif); font-size: clamp(1.7rem,3.5vw,3rem); font-weight: 300; letter-spacing: 0.08em; color: var(--bone); text-transform: uppercase; margin-bottom: 6px; }
+    .menu-category-subtitle { font-family: var(--font-serif); font-style: italic; font-size: 0.97rem; color: var(--gold-dim); margin-bottom: 34px; }
+    .menu-items { display: flex; flex-direction: column; }
+    .menu-item { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 26px 0; border-bottom: 1px solid rgba(201,168,76,0.1); position: relative; overflow: hidden; transition: padding-left 0.3s; }
+    .menu-item::before { content: ''; position: absolute; left: -100%; top: 0; bottom: 0; width: 3px; background: var(--gold); transition: left 0.3s; }
+    .menu-item:hover { padding-left: 16px; }
+    .menu-item:hover::before { left: 0; }
+    .menu-item-name { font-family: var(--font-serif); font-size: clamp(0.95rem,1.7vw,1.3rem); font-weight: 400; color: var(--bone); margin-bottom: 5px; letter-spacing: 0.03em; }
+    .menu-item-desc { font-family: var(--font-sans); font-size: 0.68rem; line-height: 1.72; color: var(--bone-faint); letter-spacing: 0.04em; max-width: 560px; }
+    .menu-item-price { font-family: var(--font-serif); font-size: 1.05rem; font-style: italic; color: var(--gold); align-self: center; white-space: nowrap; }
+    .menu-item-tag { display: inline-block; font-family: var(--font-sans); font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--obsidian); background: var(--gold); padding: 3px 8px; margin-bottom: 5px; }
+    .menu-divider { text-align: center; padding: 36px 0; font-family: var(--font-serif); font-style: italic; font-size: 0.92rem; color: var(--gold-dim); letter-spacing: 0.15em; }
+
+    /* ========================= ABOUT ========================= */
+    #about .about-hero { height: 60vh; min-height: 380px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 60px; position: relative; overflow: hidden; }
+    .about-hero-bg { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0.92) 100%), url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1400&q=80&auto=format') center/cover no-repeat; }
+    .about-body { max-width: 1300px; margin: 0 auto; padding: clamp(60px,8vw,120px) clamp(24px,6vw,80px); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px,8vw,120px); align-items: start; margin-bottom: 90px; }
+    .about-heading { font-family: var(--font-serif); font-size: clamp(1.9rem,4vw,3.6rem); font-weight: 300; color: var(--bone); line-height: 1.15; margin-bottom: 26px; letter-spacing: 0.03em; }
+    .about-heading em { font-style: italic; color: var(--gold-light); }
+    .about-body-text { font-family: var(--font-serif); font-size: clamp(0.92rem,1.4vw,1.08rem); font-weight: 300; line-height: 1.85; color: var(--bone-dim); margin-bottom: 22px; }
+    .about-image-block { position: sticky; top: calc(var(--nav-height) + 28px); }
+    .about-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border: 1px solid rgba(201,168,76,0.14); }
+    .about-img-caption { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-dim); margin-top: 12px; text-align: right; }
+    .etymology-block { background: var(--obsidian-soft); border: 1px solid rgba(201,168,76,0.2); padding: clamp(40px,5vw,70px); margin-bottom: 80px; text-align: center; }
+    .etymology-greek { font-family: var(--font-serif); font-size: clamp(2.5rem,6vw,5rem); font-weight: 300; font-style: italic; color: var(--gold); margin-bottom: 10px; }
+    .etymology-transliteration { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--bone-faint); margin-bottom: 22px; }
+    .etymology-meaning { font-family: var(--font-serif); font-size: clamp(0.95rem,1.5vw,1.15rem); font-weight: 300; line-height: 1.78; color: var(--bone-dim); max-width: 640px; margin: 0 auto; }
+    .ceo-section { display: grid; grid-template-columns: auto 1fr; gap: clamp(28px,5vw,70px); align-items: center; border-top: 1px solid rgba(201,168,76,0.14); padding-top: 60px; }
+    .ceo-monogram { width: clamp(90px,14vw,150px); aspect-ratio: 1; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: clamp(1.8rem,4vw,3.2rem); font-weight: 300; color: var(--gold); letter-spacing: 0.05em; flex-shrink: 0; }
+    .ceo-name { font-family: var(--font-serif); font-size: clamp(1.4rem,3vw,2.7rem); font-weight: 300; color: var(--bone); margin-bottom: 5px; letter-spacing: 0.05em; }
+    .ceo-title { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+    .ceo-quote { font-family: var(--font-serif); font-size: clamp(0.92rem,1.4vw,1.08rem); font-weight: 300; font-style: italic; line-height: 1.78; color: var(--bone-faint); }
+
+    /* ========================= CONTACT ========================= */
+    #contact .contact-hero { height: 45vh; min-height: 280px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 60px; position: relative; overflow: hidden; }
+    .contact-hero-bg { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,10,10,0.4) 0%, rgba(10,10,10,0.92) 100%), url('https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=1400&q=80&auto=format') center/cover no-repeat; }
+    .contact-body { max-width: 1300px; margin: 0 auto; padding: clamp(60px,8vw,100px) clamp(24px,6vw,80px); }
+    .contact-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px,6vw,100px); margin-bottom: 80px; }
+    .form-heading { font-family: var(--font-serif); font-size: clamp(1.7rem,3.5vw,3rem); font-weight: 300; color: var(--bone); margin-bottom: 7px; letter-spacing: 0.04em; }
+    .form-subheading { font-family: var(--font-serif); font-style: italic; font-size: 0.97rem; color: var(--bone-faint); margin-bottom: 38px; }
+    .form-group { margin-bottom: 26px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-group label { display: block; font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 9px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(201,168,76,0.22); padding: 11px 0; font-family: var(--font-serif); font-size: 0.97rem; font-weight: 300; color: var(--bone); outline: none; transition: border-color 0.3s; -webkit-appearance: none; appearance: none; border-radius: 0; }
+    .form-group select { cursor: pointer; }
+    .form-group select option { background: var(--obsidian-mid); color: var(--bone); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-bottom-color: var(--gold); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--bone-faint); font-style: italic; }
+    .btn-submit { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--obsidian); background: var(--gold); padding: 17px 52px; border: 1px solid var(--gold); cursor: pointer; transition: all 0.3s; display: inline-block; margin-top: 6px; }
+    .btn-submit:hover { background: transparent; color: var(--gold); }
+    .contact-info-label { font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .contact-info-block { margin-bottom: 40px; }
+    .contact-info-value { font-family: var(--font-serif); font-size: clamp(0.92rem,1.3vw,1.05rem); font-weight: 300; line-height: 1.72; color: var(--bone-dim); }
+    .map-placeholder { width: 100%; aspect-ratio: 4/3; background: var(--obsidian-soft); border: 1px solid rgba(201,168,76,0.14); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; margin-top: 28px; }
+    .map-pin { color: var(--gold); font-size: 2rem; }
+    .map-placeholder span { font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-dim); }
+    .social-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 38px; }
+    .social-link { font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--bone-faint); border: 1px solid rgba(201,168,76,0.18); padding: 10px 18px; transition: all 0.3s; cursor: pointer; }
+    .social-link:hover { color: var(--gold); border-color: var(--gold); }
+    .form-success { display: none; text-align: center; padding: 36px; border: 1px solid rgba(201,168,76,0.28); background: rgba(201,168,76,0.04); }
+    .form-success.show { display: block; }
+    .form-success p { font-family: var(--font-serif); font-size: 1.15rem; font-style: italic; color: var(--gold-light); }
+
+    /* ========================= FOOTER ========================= */
+    footer { background: var(--obsidian-mid); border-top: 1px solid rgba(201,168,76,0.1); padding-top: 60px; overflow: hidden; }
+    .footer-top { max-width: 1300px; margin: 0 auto; padding: 0 clamp(24px,6vw,80px) 56px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(20px,4vw,56px); border-bottom: 1px solid rgba(201,168,76,0.08); }
+    .footer-logo { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; letter-spacing: 0.3em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 14px; }
+    .footer-tagline { font-family: var(--font-serif); font-size: 0.88rem; font-style: italic; color: var(--bone-faint); margin-bottom: 22px; line-height: 1.62; }
+    .footer-col-title { font-family: var(--font-sans); font-size: 0.56rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .footer-links li a, .footer-links li span { font-family: var(--font-serif); font-size: 0.88rem; font-weight: 300; color: var(--bone-faint); transition: color 0.3s; cursor: pointer; }
+    .footer-links li a:hover, .footer-links li span:hover { color: var(--gold-light); }
+    .ventures-list { display: flex; flex-direction: column; gap: 10px; }
+    .venture-item { font-family: var(--font-serif); font-size: 0.85rem; font-weight: 300; color: var(--bone-faint); }
+    .venture-item strong { color: var(--bone-dim); font-weight: 400; }
+
+    /* MEGA BRAND */
+    .footer-mega { padding: clamp(16px,3vw,36px) 0 0; overflow: hidden; border-top: 1px solid rgba(201,168,76,0.07); }
+    .mega-brand-name { font-family: var(--font-serif); font-size: clamp(13vw,16vw,220px); font-weight: 700; line-height: 0.85; text-transform: uppercase; background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, rgba(201,168,76,0.22) 45%, rgba(201,168,76,0.09) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-align: center; display: block; padding: 0 10px; user-select: none; letter-spacing: 0.01em; }
+    .footer-copyright { text-align: center; padding: 16px 24px 26px; font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone-faint); border-top: 1px solid rgba(201,168,76,0.07); }
+    .footer-copyright span { color: var(--gold-dim); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 36px; right: 36px; background: var(--gold); color: var(--obsidian); font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 26px; z-index: 9999; transform: translateY(100px); opacity: 0; transition: all 0.5s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .philosophy { grid-template-columns: 1fr; gap: 44px; }
+      .philosophy-divider { display: none; }
+      .philosophy-left { text-align: left; }
+      .dishes-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-image-block { position: relative; top: unset; max-width: 480px; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .ceo-section { grid-template-columns: 1fr; text-align: center; }
+      .ceo-monogram { margin: 0 auto; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-reserve { display: none; }
+      .hamburger { display: flex; }
+      .dishes-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .awards-vline { display: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .footer-top { grid-template-columns: 1fr; }
+      .mega-brand-name { font-size: 19vw; }
+      .contact-grid { gap: 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+<div class="toast" id="toast">Reservation Received</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="showPage('home')">ALTH<span>É</span>LION</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active-link">Home</a></li>
+    <li><a onclick="showPage('menu')" id="nav-menu">Menu</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">Our Story</a></li>
+    <li><a onclick="showPage('contact')" id="nav-contact">Reserve</a></li>
+  </ul>
+  <button class="nav-reserve" onclick="showPage('contact')">Reserve a Table</button>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showPage('home');closeMobile()">Home</a>
+  <a onclick="showPage('menu');closeMobile()">Menu</a>
+  <a onclick="showPage('about');closeMobile()">Our Story</a>
+  <a onclick="showPage('contact');closeMobile()">Reserve a Table</a>
+</div>
+
+<!-- ===================== HOME ===================== -->
+<div id="home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">The Noble Table &nbsp;·&nbsp; Est. 2026</p>
+      <h1 class="hero-title">ALTH<em>É</em>LION</h1>
+      <p class="hero-subtitle">Where Ancient Heritage Meets the Art of the Sublime Table</p>
+      <div class="hero-cta">
+        <span class="btn-primary" onclick="showPage('menu')">Explore the Menu</span>
+        <span class="btn-ghost" onclick="showPage('contact')">Reserve a Table</span>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Descend</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="marquee-section">
+    <div class="marquee-wrap">
+      <div class="marquee-track" id="mq">
+        <span class="marquee-item">Heritage Starters &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">The Noble Main &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Ancient Elixirs &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Nourishment &amp; Healing &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Founded by Vishal Kumar &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">A Venture by ALTHÉLION &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Heritage Starters &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">The Noble Main &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Ancient Elixirs &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Nourishment &amp; Healing &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">Founded by Vishal Kumar &nbsp;◆&nbsp;</span>
+        <span class="marquee-item">A Venture by ALTHÉLION &nbsp;◆&nbsp;</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="philosophy">
+    <div class="philosophy-left reveal reveal-left">
+      <div class="gold-line" style="justify-content:flex-end">
+        <i>◆ PHILOSOPHY ◆</i>
+        <span></span>
+      </div>
+      <blockquote class="philosophy-quote">
+        "To nourish the body<br>is to <strong>heal the soul.</strong><br>Every plate, a prayer."
+      </blockquote>
+      <p class="philosophy-attribution">— Althélion Code of the Table</p>
+    </div>
+    <div class="philosophy-divider"></div>
+    <div class="reveal reveal-right">
+      <p class="section-label" style="text-align:left">The Noble Philosophy</p>
+      <p class="philosophy-body">ALTHÉLION is not merely a restaurant. It is an act of devotion — to the ancient rites of feasting, to the sacred craft of the cook, and to the forgotten herbs and grains that once fed empires.</p>
+      <p class="philosophy-body">Drawn from the ancient Greek root <em>Althein</em>, meaning to heal and to nourish, every element of our table is a meditation on wholeness: of ingredient, of ceremony, of guest.</p>
+      <span class="btn-ghost" onclick="showPage('about')" style="margin-top:8px">Our Full Story</span>
+    </div>
+  </section>
+
+  <section class="signature-teaser">
+    <div class="signature-inner">
+      <p class="section-label reveal">Signature Creations</p>
+      <h2 class="section-heading reveal delay-1">The <em>Art</em> of<br>the Ancient Table</h2>
+      <p class="section-sub reveal delay-2">Three pillars of an unforgettable ceremony</p>
+      <div class="dishes-grid">
+        <div class="dish-card reveal delay-1">
+          <div class="dish-img-placeholder">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80&auto=format" alt="Aurum Broth" loading="lazy"/>
+          </div>
+          <div class="dish-num">01</div>
+          <div class="dish-name">Aurum Broth</div>
+          <div class="dish-desc">Heritage bone consommé, Kashmiri saffron, cold-pressed herb oil, obsidian vessel, smoked ash salt.</div>
+          <div class="dish-price">₹ 1,800</div>
+        </div>
+        <div class="dish-card reveal delay-2">
+          <div class="dish-img-placeholder">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80&auto=format" alt="The Sovereign Plate" loading="lazy"/>
+          </div>
+          <div class="dish-num">02</div>
+          <div class="dish-name">The Sovereign Plate</div>
+          <div class="dish-desc">48-hour slow-rendered heritage lamb, spiced bark aged, ancient grain reduction, hand-foraged herbs.</div>
+          <div class="dish-price">₹ 5,400</div>
+        </div>
+        <div class="dish-card reveal delay-3">
+          <div class="dish-img-placeholder">
+            <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&q=80&auto=format" alt="Elixir of Althein" loading="lazy"/>
+          </div>
+          <div class="dish-num">03</div>
+          <div class="dish-name">Elixir of Althein</div>
+          <div class="dish-desc">Cold-pressed botanicals, fermented ancient grains, distilled florals. Healing in every measured sip.</div>
+          <div class="dish-price">₹ 2,200</div>
+        </div>
+      </div>
+      <div style="margin-top:48px" class="reveal">
+        <span class="btn-primary" onclick="showPage('menu')">View Full Menu</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="awards-strip">
+    <div class="award-item reveal delay-1"><div class="award-num">XII</div><div class="award-label">Signature Courses</div></div>
+    <div class="awards-vline"></div>
+    <div class="award-item reveal delay-2"><div class="award-num">40+</div><div class="award-label">Ancient Ingredients</div></div>
+    <div class="awards-vline"></div>
+    <div class="award-item reveal delay-3"><div class="award-num">3</div><div class="award-label">Heritage Regions</div></div>
+    <div class="awards-vline"></div>
+    <div class="award-item reveal delay-4"><div class="award-num">∞</div><div class="award-label">Moments of Grace</div></div>
+  </div>
+</div>
+
+<!-- ===================== MENU ===================== -->
+<div id="menu" class="page">
+  <section class="menu-hero">
+    <div class="menu-hero-bg"></div>
+    <div class="menu-hero-content">
+      <p class="section-label" style="margin-bottom:10px">The Noble Table</p>
+      <h1 class="page-title">THE MENU</h1>
+      <p class="page-subtitle">A ceremony in three acts</p>
+    </div>
+  </section>
+  <div class="menu-body">
+
+    <div class="menu-category reveal">
+      <p class="section-label" style="text-align:left">Act I</p>
+      <h2 class="menu-category-title">Heritage Starters</h2>
+      <p class="menu-category-subtitle">Ancient recipes, awakened with precision</p>
+      <div class="menu-items">
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Chef's Selection</div><div class="menu-item-name">Aurum Broth</div><div class="menu-item-desc">Heritage bone consommé, Kashmiri saffron threads, cold-pressed herb oil, served in an obsidian vessel with a dusting of smoked ash salt.</div></div>
+          <div class="menu-item-price">₹ 1,800</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Ancient Grain Crisps</div><div class="menu-item-desc">Charred ragi and emmer wheat crisps, preserved lemon curd, smoked golden beet mousse, micro-herb crown.</div></div>
+          <div class="menu-item-price">₹ 1,200</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Vegetarian</div><div class="menu-item-name">The Soil Plate</div><div class="menu-item-desc">Charcoal-roasted root medley, truffle-dressed wild greens, fermented black garlic purée, pomegranate pearls, aged balsamic reduction.</div></div>
+          <div class="menu-item-price">₹ 1,600</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Saffron-Cured River Fish</div><div class="menu-item-desc">48-hour saffron cure on local river fish, fennel oil, compressed cucumber, dill-oil drops, roe pearls.</div></div>
+          <div class="menu-item-price">₹ 2,200</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Foie de Noblesse</div><div class="menu-item-desc">Heritage duck liver seared on iron, deglazed with aged Arak reduction, fig confit, toasted brioche of ancient wheat.</div></div>
+          <div class="menu-item-price">₹ 2,800</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-divider">⸻ ◆ ⸻</div>
+
+    <div class="menu-category reveal">
+      <p class="section-label" style="text-align:left">Act II</p>
+      <h2 class="menu-category-title">The Noble Main</h2>
+      <p class="menu-category-subtitle">The centrepiece of the ceremony</p>
+      <div class="menu-items">
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Signature</div><div class="menu-item-name">The Sovereign Plate</div><div class="menu-item-desc">48-hour slow-rendered heritage lamb, aged in aromatic bark, finished with ancient grain reduction, charred spring onion oil, and hand-foraged herbs.</div></div>
+          <div class="menu-item-price">₹ 5,400</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Charcoal Ox Medallion</div><div class="menu-item-desc">Prime pasture-raised beef medallion, ember-kissed over heritage charcoal, bone marrow butter, smoked celeriac, wild peppercorn jus.</div></div>
+          <div class="menu-item-price">₹ 6,200</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Vegetarian</div><div class="menu-item-name">The Golden Temple Thali</div><div class="menu-item-desc">Curated ancient lentil dal, handground spiced butter, smoked aubergine, turmeric rice, hand-pressed flatbread, and preserved lime.</div></div>
+          <div class="menu-item-price">₹ 3,800</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Sea Forager's Platter</div><div class="menu-item-desc">Wild-caught coastal seafood grilled over vine wood, saffron sea foam, ancient grain risotto, pickled sea vegetables, yuzu oil.</div></div>
+          <div class="menu-item-price">₹ 4,800</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Noble Duck Confit</div><div class="menu-item-desc">Eight-hour duck leg confit in goose fat, crisped on iron, heritage lentil cassoulet, green peppercorn and Arak sauce, pomme purée.</div></div>
+          <div class="menu-item-price">₹ 4,200</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-divider">⸻ ◆ ⸻</div>
+
+    <div class="menu-category reveal">
+      <p class="section-label" style="text-align:left">Act III</p>
+      <h2 class="menu-category-title">Ancient Elixirs</h2>
+      <p class="menu-category-subtitle">Libations drawn from the forgotten art of botanical ceremony</p>
+      <div class="menu-items">
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Ceremonial</div><div class="menu-item-name">Elixir of Althein</div><div class="menu-item-desc">Cold-pressed botanical blend, fermented ancient grains, rose distillate, cardamom smoke, served at twelve degrees in a crystal chalice.</div></div>
+          <div class="menu-item-price">₹ 2,200</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">The Obsidian Negroni</div><div class="menu-item-desc">Barrel-aged gin, heritage bitter orange, charcoal-infused sweet vermouth, expressed black lemon, single stone of volcanic ice.</div></div>
+          <div class="menu-item-price">₹ 1,800</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Golden Hour</div><div class="menu-item-desc">Turmeric-washed rum, pressed ginger, high-altitude honey, lime oil, ancient spice bitters. Non-alcoholic version available.</div></div>
+          <div class="menu-item-price">₹ 1,600</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-tag">Non-Alcoholic</div><div class="menu-item-name">The Healer's Brew</div><div class="menu-item-desc">Ashwagandha, brahmi, tulsi, and saffron in cold-pressed ceremonial form. Ancient Ayurvedic formulation, served warm in a clay cup.</div></div>
+          <div class="menu-item-price">₹ 1,100</div>
+        </div>
+        <div class="menu-item">
+          <div><div class="menu-item-name">Reserve Wine Pairing</div><div class="menu-item-desc">Sommelier-curated three-pour pairing across the full ceremony, drawn from estates selected for their ancient terroir and noble lineage.</div></div>
+          <div class="menu-item-price">₹ 4,500</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:56px;padding-bottom:20px" class="reveal">
+      <p class="section-label" style="margin-bottom:14px">Ready to Experience the Table?</p>
+      <span class="btn-primary" onclick="showPage('contact')">Reserve Your Evening</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div id="about" class="page">
+  <section class="about-hero">
+    <div class="about-hero-bg"></div>
+    <div class="menu-hero-content">
+      <p class="section-label" style="margin-bottom:10px">The Origin</p>
+      <h1 class="page-title">OUR STORY</h1>
+      <p class="page-subtitle">The Noble Table, Remembered</p>
+    </div>
+  </section>
+  <div class="about-body">
+    <div class="etymology-block reveal">
+      <p class="section-label" style="margin-bottom:18px">From the Ancient Greek</p>
+      <div class="etymology-greek">Ἄλθειν</div>
+      <p class="etymology-transliteration">Althein &nbsp;·&nbsp; to heal &nbsp;·&nbsp; to nourish &nbsp;·&nbsp; to flourish</p>
+      <p class="etymology-meaning">At the root of our name lies a single ancient Greek verb: <em>Althein</em> — to heal, to cause to bloom, to make whole. From this sacred origin, ALTHÉLION takes its purpose: not merely to feed, but to restore. Not merely to serve, but to consecrate the act of gathering at the table.</p>
+    </div>
+
+    <div class="about-grid">
+      <div>
+        <p class="section-label" style="text-align:left">The Philosophy</p>
+        <h2 class="about-heading reveal">The <em>Noble Table</em><br>Was Always Here</h2>
+        <p class="about-body-text reveal">Long before the restaurants of the modern age, there was the table. The table around which families gathered after harvest, around which kings deliberated before dawn, around which healers placed their herbs and priests their offerings. ALTHÉLION was born from a desire to remember that table.</p>
+        <p class="about-body-text reveal delay-1">We draw from three ancient heritage traditions — the spice routes of South Asia, the agrarian ceremonies of the ancient Mediterranean, and the fermentation arts of the Levant — weaving them into a single, coherent culinary language that is wholly our own.</p>
+        <p class="about-body-text reveal delay-2">Every dish at ALTHÉLION is a form of research. Our chefs spend months tracing the lineage of each ingredient — consulting the Ayurvedic canon, the writings of Apicius, the culinary scrolls of the Ottoman court — before a single plate is designed.</p>
+        <p class="about-body-text reveal delay-3">The result is not fusion. It is not nostalgia. It is <strong style="color:var(--gold-light)">memory in edible form</strong> — a monument to the civilizations that understood, long before us, that to eat well is to live nobly.</p>
+
+        <div style="margin-top:48px;margin-bottom:0" class="reveal delay-3">
+          <p class="section-label" style="text-align:left;margin-bottom:14px">The Venture Family</p>
+          <h3 class="about-heading" style="font-size:clamp(1.5rem,2.8vw,2.5rem)">A <em>Lineage</em> of Luxury</h3>
+          <p class="about-body-text">ALTHÉLION stands alongside Vivelion and Armelion as the third pillar of a growing family of premium ventures — each committed to ancient nobility, modern mastery, and the relentless pursuit of the exceptional.</p>
+        </div>
+      </div>
+      <div class="about-image-block reveal reveal-right">
+        <img class="about-img" src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=700&q=80&auto=format" alt="The ALTHÉLION kitchen" loading="lazy"/>
+        <p class="about-img-caption">The ALTHÉLION Kitchen, 2026</p>
+      </div>
+    </div>
+
+    <div class="ceo-section reveal">
+      <div class="ceo-monogram">VK</div>
+      <div>
+        <p class="section-label" style="text-align:left">Founded &amp; Led by</p>
+        <h3 class="ceo-name">Vishal Kumar</h3>
+        <p class="ceo-title">Founder &amp; Chief Executive Officer · ALTHÉLION</p>
+        <p class="ceo-quote">"I built ALTHÉLION because I believe the finest meal a person can eat is one that connects them to something older than themselves. The food of our ancestors was not simple — it was sophisticated, intentional, and deeply healing. We have simply remembered how to listen."</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONTACT ===================== -->
+<div id="contact" class="page">
+  <section class="contact-hero">
+    <div class="contact-hero-bg"></div>
+    <div class="menu-hero-content">
+      <p class="section-label" style="margin-bottom:10px">An Evening Awaits</p>
+      <h1 class="page-title">RESERVE</h1>
+      <p class="page-subtitle">Secure your place at The Noble Table</p>
+    </div>
+  </section>
+  <div class="contact-body">
+    <div class="contact-grid">
+      <div class="reveal">
+        <h2 class="form-heading">Make a Reservation</h2>
+        <p class="form-subheading">Every experience is individually curated. Our team will confirm within 24 hours.</p>
+        <div id="reservationForm">
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input type="text" placeholder="Your first name" id="fName"/></div>
+            <div class="form-group"><label>Last Name</label><input type="text" placeholder="Your last name" id="lName"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" id="email"/></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 00000 00000" id="phone"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Preferred Date</label><input type="date" id="rDate"/></div>
+            <div class="form-group">
+              <label>Preferred Time</label>
+              <select id="rTime">
+                <option value="">Select a seating</option>
+                <option>First Seating — 19:00</option>
+                <option>Second Seating — 21:30</option>
+                <option>Private Dining — By Arrangement</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Number of Guests</label>
+              <select id="guests">
+                <option value="">Select</option>
+                <option>2 Guests</option>
+                <option>3–4 Guests</option>
+                <option>5–6 Guests</option>
+                <option>Private Event (7+)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Occasion</label>
+              <select id="occasion">
+                <option value="">Select</option>
+                <option>Dinner</option>
+                <option>Anniversary</option>
+                <option>Birthday</option>
+                <option>Corporate</option>
+                <option>Proposal</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Special Requests</label><textarea placeholder="Dietary requirements, allergies, special arrangements..." id="requests"></textarea></div>
+          <button class="btn-submit" onclick="submitReservation()">Request Reservation</button>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <p>Your reservation request has been received.</p>
+          <p style="margin-top:12px;font-size:0.85rem;color:var(--bone-faint)">We will confirm your evening at The Noble Table within 24 hours.</p>
+        </div>
+      </div>
+
+      <div class="reveal delay-2">
+        <div class="contact-info-block">
+          <p class="contact-info-label">Address</p>
+          <p class="contact-info-value">ALTHÉLION — The Noble Table<br>Heritage Quarter, Sector 12<br>New Delhi, 110001, India</p>
+        </div>
+        <div class="contact-info-block">
+          <p class="contact-info-label">Opening Hours</p>
+          <p class="contact-info-value">Tuesday – Sunday<br>First Seating: 19:00<br>Second Seating: 21:30<br><em style="font-size:0.85rem;color:var(--gold-dim)">Closed Monday. Private events by arrangement.</em></p>
+        </div>
+        <div class="contact-info-block">
+          <p class="contact-info-label">Contact</p>
+          <p class="contact-info-value">reservations@althelion.com<br>+91 98765 43210</p>
+        </div>
+        <div class="map-placeholder">
+          <div class="map-pin">◉</div>
+          <span>Heritage Quarter, New Delhi</span>
+          <span style="font-size:0.5rem;color:var(--gold-dim)">Google Maps Integration Point</span>
+        </div>
+        <div class="social-row">
+          <a class="social-link" href="#" target="_blank">Instagram</a>
+          <a class="social-link" href="#" target="_blank">Facebook</a>
+          <a class="social-link" href="#" target="_blank">Twitter / X</a>
+          <a class="social-link" href="#" target="_blank">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">ALTHÉLION</div>
+      <p class="footer-tagline">The Noble Table. Where ancient heritage<br>meets the art of the sublime dining ceremony.</p>
+      <p style="font-family:var(--font-sans);font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold-dim)">A Venture by Vishal Kumar</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Navigate</p>
+      <ul class="footer-links">
+        <li><span onclick="showPage('home')">Home</span></li>
+        <li><span onclick="showPage('menu')">The Menu</span></li>
+        <li><span onclick="showPage('about')">Our Story</span></li>
+        <li><span onclick="showPage('contact')">Reserve a Table</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">The Menu</p>
+      <ul class="footer-links">
+        <li><span onclick="showPage('menu')">Heritage Starters</span></li>
+        <li><span onclick="showPage('menu')">The Noble Main</span></li>
+        <li><span onclick="showPage('menu')">Ancient Elixirs</span></li>
+        <li><span onclick="showPage('menu')">Private Dining</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Our Ventures</p>
+      <div class="ventures-list">
+        <div class="venture-item"><strong>ALTHÉLION</strong> — Fine Dining</div>
+        <div class="venture-item"><strong>VIVELION</strong> — Living Arts</div>
+        <div class="venture-item"><strong>ARMELION</strong> — Refined Craft</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-mega">
+    <span class="mega-brand-name">ALTHÉLION</span>
+  </div>
+  <div class="footer-copyright">
+    © 2026 <span>ALTHÉLION</span>. All Rights Reserved. &nbsp;·&nbsp; A Venture by <span>Vishal Kumar</span>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor=document.getElementById('cursor'), follower=document.getElementById('cursorFollower');
+  let mx=0,my=0,fx=0,fy=0;
+  document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+  (function loop(){ fx+=(mx-fx)*0.1; fy+=(my-fy)*0.1; follower.style.left=fx+'px'; follower.style.top=fy+'px'; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,.btn-primary,.btn-ghost,.btn-submit,.dish-card,.menu-item,.social-link,.footer-links li span,.footer-links li a').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ cursor.classList.add('active'); follower.classList.add('active'); });
+    el.addEventListener('mouseleave',()=>{ cursor.classList.remove('active'); follower.classList.remove('active'); });
+  });
+
+  // PAGE NAV
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active-link'));
+    const el=document.getElementById('nav-'+id); if(el) el.classList.add('active-link');
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(initReveal,80);
+  }
+
+  // STICKY NAV
+  window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>60));
+
+  // HAMBURGER
+  const ham=document.getElementById('hamburger'),mob=document.getElementById('mobileMenu');
+  ham.addEventListener('click',()=>mob.classList.toggle('open'));
+  function closeMobile(){ mob.classList.remove('open'); }
+
+  // SCROLL REVEAL
+  function initReveal(){
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    },{threshold:0.1,rootMargin:'0px 0px -30px 0px'});
+    document.querySelectorAll('.page.active .reveal,.page.active .reveal-left,.page.active .reveal-right').forEach(el=>obs.observe(el));
+  }
+  initReveal();
+
+  // FORM
+  function submitReservation(){
+    const f=document.getElementById('fName').value.trim();
+    const e=document.getElementById('email').value.trim();
+    if(!f||!e){ showToast('Please fill required fields'); return; }
+    document.getElementById('reservationForm').style.display='none';
+    document.getElementById('formSuccess').classList.add('show');
+    showToast('Reservation Request Received');
+  }
+
+  // TOAST
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3400);
+  }
+</script>
+</body>
+</html>
